@@ -44,13 +44,18 @@
 
                         <div class="mt-auto flex justify-between text-xs text-indigo-600">
                             <a href="{{ route('books.show', $book) }}">Shiko</a>
-                            <a href="{{ route('books.edit', $book) }}">Edito</a>
 
-                            <form action="{{ route('books.destroy', $book) }}" method="POST">
-                                @csrf
-                                @method('DELETE')
-                                <button class="text-red-600">Fshi</button>
-                            </form>
+                            @can('update', $book)
+                                <a href="{{ route('books.edit', $book) }}">Edito</a>
+                            @endcan
+
+                            @can('delete', $book)
+                                <form action="{{ route('books.destroy', $book) }}" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="text-red-600">Fshi</button>
+                                </form>
+                            @endcan
                         </div>
                     </div>
                 </div>

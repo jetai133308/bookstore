@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use Illuminate\Http\Request;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class BookController extends Controller
 {
+    use AuthorizesRequests;
+
     // Shfaq lista e librave
     public function index()
     {
@@ -29,7 +32,6 @@ class BookController extends Controller
             'description' => 'required|string',
             'price' => 'required|numeric',
             'image' => 'nullable|image|max:2048'
-
         ]);
 
         if ($request->hasFile('image')) {
@@ -50,12 +52,16 @@ class BookController extends Controller
     // Shfaq formën për të edituar një libër
     public function edit(Book $book)
     {
+        $this->authorize('update', $book);
+
         return view('books.edit', compact('book'));
     }
 
     // Përditëson të dhënat e librit
     public function update(Request $request, Book $book)
     {
+        $this->authorize('update', $book);
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'author' => 'required|string|max:255',
@@ -76,7 +82,10 @@ class BookController extends Controller
     // Fshin një libër
     public function destroy(Book $book)
     {
+        $this->authorize('delete', $book);
+
         $book->delete();
+
         return redirect()->route('books.index')->with('success', 'Libri u fshi me sukses.');
     }
 }

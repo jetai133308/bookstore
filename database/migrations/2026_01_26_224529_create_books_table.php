@@ -1,33 +1,32 @@
 <?php
 
-namespace Database\Seeders;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use Illuminate\Database\Seeder;
-use App\Models\Book;
-
-class BookSeeder extends Seeder
+return new class extends Migration
 {
-    public function run(): void
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
     {
-        Book::create([
-            'title' => 'Kronikë në gur',
-            'author' => 'Ismail Kadare',
-            'description' => 'Roman për qytetin e Gjirokastrës gjatë Luftës së Dytë Botërore.',
-            'price' => 12.50,
-        ]);
-
-        Book::create([
-            'title' => 'Gjenerali i ushtrisë së vdekur',
-            'author' => 'Ismail Kadare',
-            'description' => 'Roman për një gjeneral italian që kthehet në Shqipëri për të gjetur eshtrat e ushtarëve të rënë.',
-            'price' => 10.00,
-        ]);
-
-        Book::create([
-            'title' => 'Pallati i ëndrrave',
-            'author' => 'Ismail Kadare',
-            'description' => 'Roman për një institucion misterioz që mbledh dhe interpreton ëndrrat e qytetarëve.',
-            'price' => 11.00,
-        ]);
+        Schema::create('books', function (Blueprint $table) {
+            $table->id();
+            $table->string('title');
+            $table->string('author');
+            $table->text('description');
+            $table->decimal('price', 8, 2);
+            $table->string('image')->nullable();
+            $table->timestamps();
+        });
     }
-}
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('books');
+    }
+};

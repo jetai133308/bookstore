@@ -9,9 +9,10 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+    $books = auth()->user()->books()->latest()->paginate(5);
 
+    return view('dashboard', compact('books'));
+})->middleware(['auth', 'verified'])->name('dashboard');
 Route::middleware('auth')->group(function () {
     Route::resource('books', BookController::class);
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

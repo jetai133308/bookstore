@@ -2,14 +2,16 @@
 
 namespace Database\Seeders;
 
+use App\Models\Book;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Përdorues demo për ta provuar aplikacionin
         $demo = User::factory()->create([
             'name' => 'Demo User',
             'email' => 'demo@example.com',
@@ -31,7 +33,50 @@ class DatabaseSeeder extends Seeder
             ],
         ]);
 
-        // Përdorues dhe libra të rastësishëm (factory)
-        $this->call(DemoSeeder::class);
+        $users = collect([$demo])->merge(User::factory(5)->create());
+
+        $items = $this->fetchBooks();
+
+        if (count($items) === 0) {
+            // Rezervë: nëse API nuk përgjigjet, përdorim factory
+            foreach ($users as $user) {
+                Book::factory(3)->for($user)->create();
+            }
+
+            return;
+        }
+
+        foreach ($items as $i => $item) {
+            $year = $item['first_publish_year'] ?? null;
+
+            $users[$i % $users->count()]->books()->create([
+                'title' => Str::limit($item['title'], 250, ''),
+                'author' => Str::limit($item['author_name'][0] ?? 'I panjohur', 250, ''),
+                'description' => 'Libër i botuar'
+                    .($year ? " për herë të parë në {$year}" : '')
+                    .'. Të dhënat vijnë nga Open Library.',
+                'price' => fake()->randomFloat(2, 5, 60),
+            ]);
+        }
+    }
+
+    private function fetchBooks(): array
+    {
+        try {
+            $response = Http::withUserAgent('BookStore school project')
+                ->timeout(15)
+                ->get('https://openlibrary.org/search.json', [
+                    'q' => 'subject:fiction',
+                    'limit' => 30,
+                    'page' => random_int(1, 10),
+                    'fields' => 'title,author_name,first_publish_year',
+                ]);
+
+            return $response->successful()
+                ? collect($response->json('docs') ?? [])->filter(fn ($d) => isset($d['title']))->values()->all()
+                : [];
+        } catch (\Throwable $e) {
+            return [];
+        }
     }
 }
